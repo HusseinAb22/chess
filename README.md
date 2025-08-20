@@ -1,155 +1,175 @@
-<table>
-<tr style="border: none">
-<td style="border: none">
+# Multithreaded C++ Chess Engine
 
-# THE Chess Template Repository
+<p align="center">
+<img src="./img/cpp-logo.png" alt="C++ Logo" width="100" height="100">
+<img src="./img/linux-logo.jpg" alt="Linux Logo" width="100" height="100">
+</p>
 
-</td>
-<td align="right" style="border: none">
-<img src="./img/scaleup.png" alt="Scaleup" height="100">
-</td>
-</tr>
+This is a complete C++ chess game featuring a multithreaded AI opponent. The engine uses a thread pool to accelerate move calculations, evaluating potential moves in parallel to determine the optimal strategy more efficiently.
 
-</table>
-This is a template repository for the Tel Hai Excellenteam (THE) CPP course.
+The project is built with modern C++ practices, including custom exception handling, a clear repository structure, and adherence to established coding conventions.
 
-All exercises and submissions should follow the format of this repository. For your convenience, you can start each assignment by cloning this template.
+## Features
+
+- **Multithreaded AI**: A configurable thread pool distributes the work of move evaluation across multiple CPU cores for significant performance gains.
+
+- **Minimax Algorithm**: The AI uses a depth-limited minimax algorithm to evaluate board positions and suggest the best possible moves.
+
+- **Robust Exception Handling**: Custom exception classes (`IllegalMoveException`, `BoardStateException`) ensure the application handles errors gracefully without crashing.
+
+- **Thread-Safe Operations**: Employs `std::mutex` and `std::lock_guard` to ensure data integrity and prevent race conditions in a multithreaded context.
+
+- **Performance Benchmarking**: An automatic game mode is included to measure the speedup achieved with varying numbers of threads.
+
+## Core Algorithms
+
+### Minimax Move Suggestion
+
+The AI's logic is powered by a naive, depth-limited minimax algorithm to find the best moves.
+
+1. **Generate Legal Moves**: The engine first identifies every possible legal move for the current player by evaluating all 64 destination squares for each piece.
+
+2. **Score Each Move**: Moves are scored recursively up to a depth of 3 plies (turns). The score is based on material advantage (capturing opponent's pieces) and positional threats.
+
+3. **Prioritize Top Moves**: All generated moves are stored in a priority queue, which is sorted by score. Only the top 5 suggestions are retained to manage complexity. The best 3 are displayed to the player.
+
+### Time Complexity
+
+The algorithm's time complexity is O(M³) at depth 2, where M is the average number of legal moves per position. It does not use alpha-beta pruning, so every possible line is evaluated.
+
+### Example Output
+
+```
+Top 3 Suggestions:
+e2e4 (15)
+d2d4 (12)
+f2f4 (10)
+```
+
+## Exception Handling
+
+The program uses two custom exception types to manage errors cleanly.
+
+### IllegalMoveException
+
+Thrown when a player attempts an invalid move, such as moving a non-existent piece, moving an opponent's piece, or making an illegal move pattern.
+
+```cpp
+try {
+    validateMove(move, board, isWhite);
+} catch (const IllegalMoveException& e) {
+    std::cout << "Error: " << e.what() << std::endl;
+}
+```
+
+### BoardStateException
+
+Thrown for critical errors that indicate an inconsistent or impossible board state, such as the king being missing.
+
+```cpp
+if (kingRow < 0) {
+    throw BoardStateException("Critical error: king not found on board");
+}
+```
 
 ## Environment Setup
-During the course we will utilize Linux based operating system (OS), to run and execute programs.
 
-### Windows Installation
-1. Install [WSL 2](https://learn.microsoft.com/en-us/windows/wsl/install
-) , with Ubuntu distribution.
+This project is designed to be built and run on a Linux-based environment.
 
+### Windows
 
-### Mac Installation
-1. Follow the instruction presented in the following [video]( https://www.youtube.com/watch?v=LjL_N0OZxvY
-), install Ubuntu (no GUI) version
-2. To install GUI, use following [guide](https://askubuntu.com/questions/53822/how-do-you-run-ubuntu-server-with-a-gui
-)
-3. In case you forgot the default credentials, read following [article](https://www.debugpoint.com/virtualbox-id-password/
-).
+Install WSL 2 with the Ubuntu distribution from the [official Microsoft guide](https://docs.microsoft.com/en-us/windows/wsl/install).
 
+### macOS
 
-### Linux Installation
-Ensure you have `g++`, `CMake`, and `make` installed:
+Install a virtual machine (like VirtualBox) and run an Ubuntu Server (non-GUI) instance.
 
-```sh
+### Linux
+
+Ensure you have the essential build tools installed:
+
+```bash
 sudo apt update
 sudo apt install -y g++ cmake make
 ```
 
-## Grading and Conventions
-Your assignment will be graded according to the following criteria. Please make sure your assignment follows the standards and conventions outlined below:
+## How to Build and Run
 
-
-For best practices please use examples presented in [PRACTICES.md](PRACTICES.md), if still there is an uncertainty or missing use cases, you are highly encouraged to contact the staff for further clarifications.
-
-### Branching
-Use the [CONTRIBUTING.md](CONTRIBUTING.md) file as your guideline for proper use of Git. For more information, you are encouraged to search online for "[GitHub Workflow Methodology](https://www.youtube.com/watch?v=U_IFGpJDbeU&ab_channel=DevOpsToolkit)."
-
-
-### Repository Structure
-Please follow the guidelines in this section strictly.
-
-- The repository should include a `CMakeLists.txt` file at the root directory.
-- The repository **MUST NOT** include any compiled binaries (e.g., build/, .o files, a.out, or any other generated executables).(put those file names in `.gitignore` file)
-
-<p align="center">
-  <img src="./img/cpp-logo.png" alt="C++ Logo" width="100" height="100">
-  <img src="./img/linux-logo.jpg" alt="Linux Logo" width="100" height="100">
-</p>    
-
-#### GitHub Configuration
-* The repository should include a `README.md` file at the root directory.
-* The repository should include a `CONTRIBUTING.md` file at the root directory.
-* You must have a `.gitignore` file, and there shouldn’t be any unnecessary files in the repository.
-* 🚨 **CRITICAL:** Repositories without a workflow file at `.github/workflows/c-cpp.yml` will not be graded. :(
-* You must have an `img` directory at the root directory.
-
-#### Project's Files
-
-- The repository should include a `main.cpp` file in src directory.
-- The repository should include a `src` directory at the root.
-  - All source files should be placed in the `src` directory.
-- The repository should include a `include` directory at the root.
-  - All `.h` files should be placed in the `include` directory.
-- The repository should include a `test` directory at the root.
-  - All tests should be placed in the `test` directory.
-
-
-#### Project Tree
-
-Project tree should match the following structure:
+You can compile and run the project using CMake with the following commands:
 
 ```bash
+# Create a build directory
+mkdir -p build
+
+# Navigate into it
+cd build
+
+# Configure the project with CMake
+cmake ..
+
+# Compile the source code
+make
+
+# Run the executable
+./Chess
+```
+
+The program will then prompt you to select the search depth and game mode (manual play or automatic benchmarking).
+
+## Coding Practices
+
+This project adheres to the Excellenteam C++ Coding Practices, with key highlights including:
+
+- **Exception Handling**: Using specific exceptions over broad `catch(...)` clauses.
+
+- **Input Validation**: Validating user input at the boundaries to prevent the spread of invalid data.
+
+- **No Magic Numbers**: Using named constants instead of hardcoded values (e.g., `const int MAX_DEPTH = 3;`).
+
+- **Naming Conventions**:
+  - PascalCase for class names (`class ThreadPool`).
+  - camelCase for variables and functions (`int calculateScore()`).
+  - UPPER_CASE_WITH_UNDERSCORES for constants (`const int MAX_THREADS`).
+  - `_` prefix for private member variables (`std::string _sessionToken;`).
+
+- **Documentation**: Using Javadoc-style comments for functions to ensure clarity.
+
+For more details, see the [Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html).
+
+## Repository Structure
+
+The project follows a standard C++ project layout to keep source code, headers, and tests organized.
+
+```
 .
-├── CONTRIBUTING.md
-├── .git
-│   ├── ...
 ├── .github
 │   └── workflows
 │       └── c-cpp.yml
-├── .gitignore
-├── img
-│   ├── excellenteam.png
-│   ├── scaleup.png
-│   └── cpp_logo.png
-├── README.md
-├── CMakeLists.txt
+├── include
+│   ├── Board.h
+│   ├── Piece.h
+│   └── ...
 ├── src
 │   ├── main.cpp
-│   ├── example.cpp
-│   ├── ...
-├── include
-│   ├── example.h
-│   ├── ...
+│   ├── Board.cpp
+│   └── ...
 ├── tests
-│   ├── ...
-```
-## Compilation Instructions
-The evaluators will compile your code using **CMake**. Ensure your project follows the CMake structure correctly.
-
-To compile your project manually, use the following commands:
-
-```sh
-mkdir -p build
-cd build
-cmake ..
-make
-./Chess 
+│   └── ...
+├── .gitignore
+├── CMakeLists.txt
+└── README.md
 ```
 
-Any project that does not compile properly using these steps will not be graded.
+## Contributing
 
+Contributions should follow the standard GitHub workflow to maintain code quality and stability.
 
-## How to Submit an Exercise
-You are required to submit each exercise using "GitHub Classroom". To do this, you must upload a link to your "GitHub Classroom" repository via Moodle..
+1. Create a new branch from `main` for your feature or bugfix.
 
-### Branching and Pull Request Guidelines
+2. Commit your changes to your branch.
 
-- 🚨 Your `main` branch **must remain clean and stable** at all times. Never push directly to `main`.  
-- Create a **new branch** from `main` for each exercise (e.g., `exercise1`, `feature/queen-movement`, etc.).  
-- Work on those branches and push your changes there.  
-- Once you're done, open a **Pull Request (PR)** from your branch where all the changes where made into `main`.  
-- In the PR, review your changes carefully using GitHub’s diff viewer.  
-- Make sure all checks pass (e.g., linter, build).  
-- After merging the PR into `main`, you can submit the repository link via Moodle.
+3. Open a Pull Request (PR) to merge your changes back into `main`.
 
+4. Ensure all automated checks and builds pass before merging.
 
-### Pre-submission Checkup
-1. Make sure you've answered all the questions.  
-2. Review and refactor your code for better readability (ideally, review your code one or two days later — sometimes it's better to review with fresh eyes).  
-3. Ensure that all intended files are uploaded to Git and follow the structure convention outlined in the [Repository Structure](#repository-structure) section.  
-4. Ensure that your code is running.  
-5. Once you open a PR, review the changes **carefully**. You can leverage GitHub's built-in diff viewer.  
-6. Wait and confirm that the linter test completed successfully. If the linter test fails, assess the errors and refactor accordingly — otherwise, each error will negatively impact your grade.  
-7. Make sure you followed the [Branching and Pull Request Guidelines](#branching-and-pull-request-guidelines).  
-8. Upload the repository link to Moodle.  
-9. Good luck :)
-
-<!-- Center Excellenteam image -->
-<p align="center">
-  <img src="./img/excellenteam.png" alt="Excellenteam">
-</p>
+The `main` branch must always remain clean and stable. Direct pushes to `main` are not permitted.
